@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRITICAL SYSTEM ERROR</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: #090909;
+      color: #f4f4f4;
+    }
+
+    #scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,.025) 0,
+        rgba(255,255,255,.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    #warning {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 0, 0, .24), transparent 38%),
+        #080808;
+      text-align: center;
+      animation: alert-pulse 1.4s steps(2, end) infinite;
+    }
+
+    .panel {
+      width: min(720px, calc(100vw - 40px));
+      border: 2px solid #ff3b30;
+      box-shadow: 0 0 45px rgba(255, 30, 30, .35);
+      background: rgba(10, 10, 10, .94);
+      padding: 38px;
+    }
+
+    #clone-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .clone-panel {
+      position: absolute;
+      width: min(420px, 42vw);
+      padding: 18px;
+      opacity: .92;
+      animation: clone-flicker 1.4s steps(2, end) infinite;
+    }
+
+    .clone-panel .skull { font-size: clamp(42px, 7vw, 76px); }
+    .clone-panel h1 { font-size: clamp(16px, 2.5vw, 30px); }
+    .clone-panel .clone-progress { margin: 12px 0; height: 14px; }
+    .clone-panel .clone-status { font-size: 12px; }
+
+    @keyframes alert-pulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.35) hue-rotate(-12deg); }
+    }
+
+    @keyframes clone-flicker {
+      0%, 100% { filter: brightness(.82); }
+      50% { filter: brightness(1.35) hue-rotate(-16deg); }
+    }
+
+    .skull {
+      font-size: clamp(64px, 11vw, 120px);
+      line-height: 1;
+      filter: drop-shadow(0 0 18px #ff1717);
+    }
+
+    h1 {
+      margin: 18px 0 10px;
+      color: #ff3b30;
+      font-size: clamp(28px, 5vw, 58px);
+      letter-spacing: 2px;
+    }
+
+    .fake { color: #ffb0a8; }
+
+    #progress {
+      height: 22px;
+      margin: 28px 0 18px;
+      border: 1px solid #ff3b30;
+      background: #1b0909;
+      overflow: hidden;
+    }
+
+    #progress-bar {
+      width: 12%;
+      height: 100%;
+      background: #ff3b30;
+      transition: width .25s linear;
+    }
+
+    #status {
+      min-height: 24px;
+      color: #ffb0a8;
+      font-size: clamp(13px, 2vw, 18px);
+    }
+
+    #closed {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: #111;
+      color: #ddd;
+      font-size: clamp(20px, 4vw, 38px);
+      text-align: center;
+    }
+
+    #closed small {
+      display: block;
+      margin-top: 12px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    body.closed #warning,
+    body.closed #scanlines { display: none; }
+
+    body.closed #closed { display: grid; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #warning, .clone-panel { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scanlines"></div>
+  <main id="warning">
+    <div class="panel">
+      <div class="skull">&#9760;</div>
+      <h1>CRITICAL SYSTEM ERROR</h1>
+      <p class="fake">PRANK SIMULATION — NO REAL VIRUS DETECTED</p>
+      <div id="progress"><div id="progress-bar"></div></div>
+      <div id="status">Initializing scare protocol...</div>
+    </div>
+  </main>
+  <div id="clone-layer" aria-hidden="true"></div>
+  <div id="closed">
+    <div>Simulation closed<small>Nothing on this device was affected</small></div>
+  </div>
+
+  <script>
+    const bar = document.getElementById("progress-bar");
+    const status = document.getElementById("status");
+    const cloneLayer = document.getElementById("clone-layer");
+    const maxClones = 12;
+    const stages = [
+      "Scanning imaginary files...",
+      "Encrypting absolutely nothing...",
+      "Locating the nearest EXIT key...",
+      "System integrity: 100% safe",
+      "This is only a browser prank"
+    ];
+    let progress = 12;
+    let stage = 0;
+
+    const timer = setInterval(() => {
+      progress = progress >= 100 ? 12 : progress + 10;
+      if (progress === 100) progress = 12;
+      bar.style.width = progress + "%";
+      status.textContent = stages[stage++ % stages.length];
+    }, 650);
+
+    function closeSimulation() {
+      clearInterval(timer);
+      cloneLayer.replaceChildren();
+      document.body.classList.add("closed");
+      if (document.fullscreenElement) document.exitFullscreen();
+    }
+
+    function addClone() {
+      if (cloneLayer.childElementCount >= maxClones) {
+        cloneLayer.firstElementChild.remove();
+      }
+
+      const clone = document.querySelector("#warning .panel").cloneNode(true);
+      clone.classList.add("clone-panel");
+      clone.querySelector("h1").textContent =
+        "SYSTEM ERROR // COPY " + String(cloneLayer.childElementCount + 1).padStart(2, "0");
+      clone.querySelector("#progress").classList.add("clone-progress");
+      clone.querySelector("#status").classList.add("clone-status");
+      clone.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+
+      const margin = 12;
+      const width = Math.min(420, innerWidth * .42);
+      const height = Math.min(340, innerHeight * .65);
+      const left = margin + Math.random() * Math.max(0, innerWidth - width - margin * 2);
+      const top = margin + Math.random() * Math.max(0, innerHeight - height - margin * 2);
+      clone.style.left = left + "px";
+      clone.style.top = top + "px";
+      cloneLayer.append(clone);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key.toLowerCase() === "a" || event.key === "Escape") {
+        closeSimulation();
+        return;
+      }
+
+      if (!event.ctrlKey && !event.altKey && !event.metaKey) addClone();
+    });
+
+    document.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>
