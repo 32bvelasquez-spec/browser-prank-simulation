@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CRITICAL SYSTEM ERROR</title>
+  <title>SALINE // SYSTEM CORRUPTION (SIMULATION)</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: "Courier New", monospace;
+      font-family: "Lucida Console", "Courier New", monospace;
     }
 
     * { box-sizing: border-box; }
@@ -16,22 +16,8 @@
       margin: 0;
       min-height: 100vh;
       overflow: hidden;
-      background: #090909;
-      color: #f4f4f4;
-    }
-
-    #scanlines {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 20;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(255,255,255,.025) 0,
-        rgba(255,255,255,.025) 1px,
-        transparent 1px,
-        transparent 4px
-      );
+      background: #07130b;
+      color: #e6f5dd;
     }
 
     #warning {
@@ -39,19 +25,211 @@
       inset: 0;
       display: grid;
       place-items: center;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% 45%, rgba(255, 0, 0, .24), transparent 38%),
-        #080808;
-      text-align: center;
-      animation: alert-pulse 1.4s steps(2, end) infinite;
+        radial-gradient(ellipse at 48% 45%, rgba(64, 118, 38, .36), transparent 45%),
+        linear-gradient(135deg, #10241a, #050908 68%);
+      animation: screen-warp 5s ease-in-out infinite alternate;
     }
 
+    #warning::before {
+      position: absolute;
+      inset: -20%;
+      content: "";
+      pointer-events: none;
+      opacity: .5;
+      background:
+        radial-gradient(ellipse at 20% 30%, rgba(151, 220, 49, .19), transparent 12%),
+        radial-gradient(ellipse at 76% 72%, rgba(151, 220, 49, .16), transparent 17%),
+        radial-gradient(ellipse at 80% 18%, rgba(135, 20, 28, .2), transparent 19%);
+      filter: blur(16px);
+      animation: ooze 11s ease-in-out infinite alternate;
+    }
+
+    #scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, transparent 49.8%, rgba(170, 255, 100, .035) 50%, transparent 50.2%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px);
+      mix-blend-mode: screen;
+    }
+
+    #desktop-icons {
+      position: fixed;
+      inset: 18px auto 58px 18px;
+      display: grid;
+      grid-auto-rows: 82px;
+      gap: 8px;
+      color: #d3e6cf;
+      text-align: center;
+      text-shadow: 1px 1px #000;
+      opacity: .78;
+      pointer-events: none;
+    }
+
+    .desktop-icon {
+      width: 72px;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 4px;
+      font-size: 11px;
+    }
+
+    .desktop-icon span {
+      color: #bded74;
+      font-size: 32px;
+      filter: drop-shadow(0 0 7px rgba(150, 255, 76, .35));
+    }
+
+    #taskbar {
+      position: fixed;
+      z-index: 3;
+      inset: auto 0 0;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      border-top: 1px solid #78916c;
+      background: linear-gradient(#263b2b, #101a14);
+      color: #c3d1bb;
+      font-size: 11px;
+      letter-spacing: .04em;
+    }
+
+    .task-start {
+      padding: 5px 10px;
+      border: 1px solid #83947b;
+      background: #314633;
+      color: #efffe7;
+      font-weight: bold;
+    }
+
+    #warning { z-index: 1; }
+
     .panel {
-      width: min(720px, calc(100vw - 40px));
-      border: 2px solid #ff3b30;
-      box-shadow: 0 0 45px rgba(255, 30, 30, .35);
-      background: rgba(10, 10, 10, .94);
-      padding: 38px;
+      position: relative;
+      z-index: 2;
+      width: min(760px, calc(100vw - 40px));
+      border: 2px solid #90a981;
+      background: #101811;
+      box-shadow: 0 18px 90px rgba(0, 0, 0, .85), 0 0 36px rgba(125, 193, 69, .18);
+      text-align: left;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      padding: 6px 8px 6px 12px;
+      border-bottom: 1px solid #78916c;
+      background: linear-gradient(90deg, #304a31, #17241a);
+      color: #e6f4db;
+      font-size: 12px;
+    }
+
+    .window-buttons { display: flex; gap: 4px; }
+
+    .window-buttons span {
+      width: 20px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #91a47f;
+      background: #2b3c2c;
+      line-height: 1;
+    }
+
+    .window-buttons span:last-child {
+      background: #7d2727;
+      color: white;
+    }
+
+    .window-content { padding: clamp(18px, 4vw, 34px); }
+
+    .alert-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 4vw, 32px);
+    }
+
+    .biohazard {
+      flex: 0 0 auto;
+      color: #b7e957;
+      font-size: clamp(54px, 10vw, 100px);
+      line-height: 1;
+      text-shadow: 0 0 20px rgba(163, 232, 55, .6);
+      animation: sick-glow 3.2s ease-in-out infinite alternate;
+    }
+
+    .eyebrow {
+      color: #9eb38f;
+      font-size: 11px;
+      letter-spacing: .14em;
+    }
+
+    h1 {
+      margin: 8px 0;
+      color: #d8f39c;
+      font-size: clamp(24px, 5vw, 48px);
+      letter-spacing: .04em;
+      text-shadow: 2px 2px #4b1717;
+    }
+
+    .fake {
+      margin: 10px 0 0;
+      color: #bdcbb2;
+      font-size: clamp(11px, 1.8vw, 14px);
+      line-height: 1.7;
+    }
+
+    .log {
+      margin: 24px 0 18px;
+      padding: 13px 15px;
+      border-left: 3px solid #9fc447;
+      background: #080e09;
+      color: #a7ce8c;
+      font-size: 12px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .log span { color: #d3796e; }
+
+    #progress {
+      height: 16px;
+      margin: 16px 0 9px;
+      border: 1px solid #80916f;
+      background: #080c09;
+      overflow: hidden;
+    }
+
+    #progress-bar {
+      width: 12%;
+      height: 100%;
+      background: linear-gradient(90deg, #496d27, #b2e84f);
+      box-shadow: 0 0 12px rgba(171, 230, 74, .55);
+      transition: width .3s ease;
+    }
+
+    #status {
+      min-height: 22px;
+      color: #d0e6b1;
+      font-size: 12px;
+    }
+
+    .simulation-seal {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid #344237;
+      color: #9cad94;
+      font-size: 10px;
+      letter-spacing: .08em;
     }
 
     #clone-layer {
@@ -64,70 +242,26 @@
 
     .clone-panel {
       position: absolute;
-      width: min(420px, 42vw);
-      padding: 18px;
-      opacity: .92;
-      animation: clone-flicker 1.4s steps(2, end) infinite;
+      width: min(430px, 46vw);
+      opacity: .94;
+      animation: clone-warp 3.2s ease-in-out infinite alternate;
     }
 
-    .clone-panel .skull { font-size: clamp(42px, 7vw, 76px); }
-    .clone-panel h1 { font-size: clamp(16px, 2.5vw, 30px); }
-    .clone-panel .clone-progress { margin: 12px 0; height: 14px; }
-    .clone-panel .clone-status { font-size: 12px; }
-
-    @keyframes alert-pulse {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.35) hue-rotate(-12deg); }
-    }
-
-    @keyframes clone-flicker {
-      0%, 100% { filter: brightness(.82); }
-      50% { filter: brightness(1.35) hue-rotate(-16deg); }
-    }
-
-    .skull {
-      font-size: clamp(64px, 11vw, 120px);
-      line-height: 1;
-      filter: drop-shadow(0 0 18px #ff1717);
-    }
-
-    h1 {
-      margin: 18px 0 10px;
-      color: #ff3b30;
-      font-size: clamp(28px, 5vw, 58px);
-      letter-spacing: 2px;
-    }
-
-    .fake { color: #ffb0a8; }
-
-    #progress {
-      height: 22px;
-      margin: 28px 0 18px;
-      border: 1px solid #ff3b30;
-      background: #1b0909;
-      overflow: hidden;
-    }
-
-    #progress-bar {
-      width: 12%;
-      height: 100%;
-      background: #ff3b30;
-      transition: width .25s linear;
-    }
-
-    #status {
-      min-height: 24px;
-      color: #ffb0a8;
-      font-size: clamp(13px, 2vw, 18px);
-    }
+    .clone-panel .biohazard { font-size: clamp(42px, 7vw, 72px); }
+    .clone-panel h1 { font-size: clamp(16px, 2.5vw, 28px); }
+    .clone-panel .window-content { padding: 16px; }
+    .clone-panel .log { margin: 12px 0; padding: 8px; font-size: 9px; }
+    .clone-panel .clone-progress { margin: 8px 0; height: 10px; }
+    .clone-panel .clone-status { font-size: 10px; }
 
     #closed {
       position: fixed;
       inset: 0;
+      z-index: 30;
       display: none;
       place-items: center;
-      background: #111;
-      color: #ddd;
+      background: #07130b;
+      color: #e3f0d7;
       font-size: clamp(20px, 4vw, 38px);
       text-align: center;
     }
@@ -135,31 +269,88 @@
     #closed small {
       display: block;
       margin-top: 12px;
-      color: #777;
+      color: #92a48a;
       font-size: 14px;
     }
 
     body.closed #warning,
-    body.closed #scanlines { display: none; }
+    body.closed #scanlines,
+    body.closed #desktop-icons,
+    body.closed #taskbar { display: none; }
 
     body.closed #closed { display: grid; }
 
+    @keyframes screen-warp {
+      0%, 100% { filter: hue-rotate(-5deg) brightness(.92); }
+      50% { filter: hue-rotate(7deg) brightness(1.08); }
+    }
+
+    @keyframes ooze {
+      from { transform: translate(-2%, -1%) scale(.96) rotate(-2deg); }
+      to { transform: translate(2%, 1%) scale(1.04) rotate(2deg); }
+    }
+
+    @keyframes sick-glow {
+      from { filter: drop-shadow(0 0 3px rgba(180, 236, 70, .25)); }
+      to { filter: drop-shadow(0 0 16px rgba(180, 236, 70, .8)); }
+    }
+
+    @keyframes clone-warp {
+      from { filter: hue-rotate(-8deg) brightness(.85); }
+      to { filter: hue-rotate(12deg) brightness(1.12); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      #warning, .clone-panel { animation: none; }
+      #warning, #warning::before, .biohazard, .clone-panel { animation: none; }
+    }
+
+    @media (max-width: 520px) {
+      #desktop-icons { inset: 10px auto 52px 8px; }
+      .desktop-icon { width: 58px; font-size: 9px; }
+      .alert-row { align-items: flex-start; }
+      .log { margin-top: 16px; font-size: 10px; }
+      .clone-panel { width: min(320px, 72vw); }
     }
   </style>
 </head>
 <body>
+  <div id="desktop-icons" aria-hidden="true">
+    <div class="desktop-icon"><span>▣</span><small>VOID_DRIVE</small></div>
+    <div class="desktop-icon"><span>◩</span><small>LOST_FILES</small></div>
+    <div class="desktop-icon"><span>▤</span><small>READ_ME</small></div>
+  </div>
   <div id="scanlines"></div>
   <main id="warning">
     <div class="panel">
-      <div class="skull">&#9760;</div>
-      <h1>CRITICAL SYSTEM ERROR</h1>
-      <p class="fake">PRANK SIMULATION — NO REAL VIRUS DETECTED</p>
-      <div id="progress"><div id="progress-bar"></div></div>
-      <div id="status">Initializing scare protocol...</div>
+      <div class="titlebar">
+        <span>SALINE // SYSTEM MONITOR — DEMO MODE</span>
+        <span class="window-buttons" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+      </div>
+      <div class="window-content">
+        <div class="alert-row">
+          <div class="biohazard" aria-hidden="true">&#9763;</div>
+          <div>
+            <div class="eyebrow">UNUSUAL ACTIVITY // SIMULATED</div>
+            <h1>SYSTEM CORRUPTION</h1>
+            <p class="fake">A fictional system alert is taking over this page. This is a visual prank only: no files are scanned, changed, or transmitted.</p>
+          </div>
+        </div>
+        <div class="log" aria-hidden="true">
+          <div><span>[DEMO]</span> C:\SYSTEM\memories.tmp — imaginary data</div>
+          <div><span>[DEMO]</span> process 0x0000 — simulated only</div>
+          <div><span>[SAFE]</span> device access: none // network: none</div>
+        </div>
+        <div id="progress"><div id="progress-bar"></div></div>
+        <div id="status">Loading pretend alert...</div>
+        <div class="simulation-seal">BROWSER SIMULATION · NO VIRUS · NO DEVICE CHANGES</div>
+      </div>
     </div>
   </main>
+  <div id="taskbar" aria-hidden="true">
+    <span class="task-start">◈ START</span>
+    <span>LOCAL DEMO · OFFLINE VISUAL EFFECT</span>
+    <span>00:00</span>
+  </div>
   <div id="clone-layer" aria-hidden="true"></div>
   <div id="closed">
     <div>Simulation closed<small>Nothing on this device was affected</small></div>
@@ -171,11 +362,11 @@
     const cloneLayer = document.getElementById("clone-layer");
     const maxClones = 12;
     const stages = [
-      "Scanning imaginary files...",
-      "Encrypting absolutely nothing...",
-      "Locating the nearest EXIT key...",
-      "System integrity: 100% safe",
-      "This is only a browser prank"
+      "Demo animation running — no system scan.",
+      "Pretend alert queue: 01 / 04",
+      "Local browser visual only.",
+      "No files or settings are being changed.",
+      "Simulation status: harmless."
     ];
     let progress = 12;
     let stage = 0;
@@ -208,8 +399,8 @@
       clone.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
 
       const margin = 12;
-      const width = Math.min(420, innerWidth * .42);
-      const height = Math.min(340, innerHeight * .65);
+      const width = Math.min(430, innerWidth * .46);
+      const height = Math.min(380, innerHeight * .7);
       const left = margin + Math.random() * Math.max(0, innerWidth - width - margin * 2);
       const top = margin + Math.random() * Math.max(0, innerHeight - height - margin * 2);
       clone.style.left = left + "px";
